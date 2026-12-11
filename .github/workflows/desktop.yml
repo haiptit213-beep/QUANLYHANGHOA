@@ -31,8 +31,12 @@ jobs:
         shell: bash
         run: |
           cd dist
-          for f in *Setup*.exe; do mv "$f" "QuanLyKhoHang-Setup-${f##* }"; done
-          for f in Quan*.exe; do mv "$f" "QuanLyKhoHang-Portable-${f##* }"; done
+          for f in *.exe; do
+            case "$f" in
+              *Setup*) mv "$f" "QuanLyKhoHang-Setup-${f##* }" ;;
+              *) mv "$f" "QuanLyKhoHang-Portable-${f##* }" ;;
+            esac
+          done
           ls
       - uses: actions/upload-artifact@v4
         with:
