@@ -58,6 +58,8 @@ npm run db:migrate:local     # tạo cơ sở dữ liệu D1 giả lập trên m
 npm run dev                  # mở http://localhost:8787
 ```
 
+Cách nhanh trên Windows: bấm đúp `preview.bat` (hoặc chạy `npm run preview`), tự cài, tạo D1 giả lập và mở server tại http://localhost:8787.
+
 Lần đầu mở trang, hệ thống yêu cầu tạo tài khoản quản trị.
 Kiểm thử: để `npm run dev` chạy với cơ sở dữ liệu trống, mở terminal khác và chạy `npm test`.
 

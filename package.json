@@ -9,7 +9,8 @@
     "db:migrate:local": "wrangler d1 migrations apply kho-hang-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply kho-hang-db --remote",
     "deploy": "wrangler deploy",
-    "test": "node --test --test-concurrency=1 test/e2e.test.mjs"
+    "test": "node --test --test-concurrency=1 test/e2e.test.mjs",
+    "preview": "npm run db:migrate:local && wrangler dev --port 8787"
   },
   "dependencies": {
     "hono": "^5.0.1"
