@@ -1,0 +1,20 @@
+{
+  "name": "kho-hang",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hệ thống quản lý kho linh kiện máy tính, máy in, camera (Cloudflare Workers + D1)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply kho-hang-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply kho-hang-db --remote",
+    "deploy": "wrangler deploy",
+    "test": "node --test --test-concurrency=1 test/e2e.test.mjs"
+  },
+  "dependencies": {
+    "hono": "^5.0.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
