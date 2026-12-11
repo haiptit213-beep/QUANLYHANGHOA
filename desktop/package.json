@@ -1,0 +1,40 @@
+{
+  "name": "kho-hang-desktop",
+  "productName": "Quản lý kho hàng",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ứng dụng desktop (Electron) cho hệ thống quản lý kho hàng",
+  "main": "main.js",
+  "author": "Hai Nguyen",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "vn.khohang.desktop",
+    "productName": "Quan ly kho hang",
+    "files": [
+      "main.js",
+      "preload.js",
+      "setup.html"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Quản lý kho hàng"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

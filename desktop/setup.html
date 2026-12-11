@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Cài đặt máy chủ · Quản lý kho hàng</title>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; background: #f3f5f8; margin: 0; display: grid; place-items: center; min-height: 100vh; color: #1f2937; }
+  .card { background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.08); width: min(520px, 90vw); }
+  h1 { margin: 0 0 8px; font-size: 22px; }
+  p { color: #4b5563; line-height: 1.5; }
+  input { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 15px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  button { margin-top: 14px; padding: 10px 18px; font-size: 15px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; }
+  .err { color: #b91c1c; margin-top: 10px; min-height: 1.2em; }
+  code { background: #eef2f7; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<form class="card" id="f">
+  <h1>KHO HÀNG</h1>
+  <p>Nhập địa chỉ web app đã triển khai trên Cloudflare, ví dụ <code>https://quanlyhanghoa.ten-tai-khoan.workers.dev</code>.
+     Chạy thử trên máy thì dùng <code>http://localhost:8787</code>.</p>
+  <input id="url" placeholder="https://..." autofocus required>
+  <button type="submit">Lưu và mở</button>
+  <div class="err" id="err"></div>
+</form>
+<script>
+  const $ = id => document.getElementById(id);
+  window.kho.getConfig().then(c => { $('url').value = c.serverUrl || ''; });
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = await window.kho.saveConfig($('url').value);
+    $('err').textContent = r.ok ? '' : r.error;
+  });
+</script>
+</body>
+</html>

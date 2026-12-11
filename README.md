@@ -65,29 +65,37 @@ Kiểm thử: để `npm run dev` chạy với cơ sở dữ liệu trống, m�
 
 ## Triển khai lên Cloudflare
 
-1. Tạo tài khoản miễn phí tại <https://dash.cloudflare.com/sign-up>.
-2. Trên máy có code, đăng nhập Cloudflare:
-   ```bash
-   npx wrangler login
-   ```
-3. Tạo cơ sở dữ liệu D1:
-   ```bash
-   npx wrangler d1 create kho-hang-db
-   ```
-   Lệnh in ra `database_id`. Dán giá trị đó vào `wrangler.toml` thay cho `00000000-0000-0000-0000-000000000000`.
-4. Tạo bảng trên D1 thật:
-   ```bash
-   npm run db:migrate:remote
-   ```
-5. Triển khai:
-   ```bash
-   npm run deploy
-   ```
-   Wrangler in ra địa chỉ dạng `https://kho-hang.<tên-tài-khoản>.workers.dev`. Mở địa chỉ đó và **tạo ngay tài khoản quản trị**
-   (người đầu tiên mở trang sẽ là quản trị).
-6. (Tùy chọn) Gắn tên miền riêng: Cloudflare Dashboard → Workers & Pages → kho-hang → Settings → Domains & Routes.
+Đã cấu hình sẵn: worker tên `quanlyhanghoa`, cơ sở dữ liệu D1 `kho-hang-db` (id `19c19a41-e8f6-4a30-a405-2fefe48004ef`, vùng APAC)
+đã được tạo và đã có đủ bảng. Cloudflare Workers Builds (nối với repo GitHub này) tự build và triển khai mỗi lần đẩy code lên `main`.
 
-### Tự động triển khai từ GitHub
+Sau khi triển khai xong, mở địa chỉ `https://quanlyhanghoa.<tên-tài-khoản>.workers.dev` và **tạo ngay tài khoản quản trị**
+(người đầu tiên mở trang sẽ là quản trị).
+
+Khi có file migration mới trong `migrations/`, áp dụng lên D1 thật bằng:
+```bash
+npx wrangler login
+npm run db:migrate:remote
+```
+Hoặc đặt *Deploy command* trong Cloudflare (Workers & Pages → quanlyhanghoa → Settings → Build) thành
+`npx wrangler d1 migrations apply kho-hang-db --remote && npx wrangler deploy` để tự áp dụng mỗi lần build.
+
+Triển khai tay từ máy: `npm run deploy`.
+Gắn tên miền riêng: Cloudflare Dashboard → Workers & Pages → quanlyhanghoa → Settings → Domains & Routes.
+
+## Ứng dụng desktop (Electron)
+
+Thư mục `desktop/` là ứng dụng Windows mở web app trong cửa sổ riêng (có menu in, phóng to, đổi máy chủ).
+Lần đầu chạy, ứng dụng hỏi địa chỉ máy chủ (địa chỉ workers.dev ở trên, hoặc `http://localhost:8787` khi chạy thử).
+
+```bash
+cd desktop
+npm install
+npm start          # chạy thử
+npm run dist       # tạo bộ cài và bản chạy ngay trong desktop/dist
+```
+GitHub Actions (`.github/workflows/desktop.yml`) cũng tự đóng gói khi bấm *Run workflow*, tải file ở mục Artifacts.
+
+### Tự động triển khai bằng GitHub Actions (thay cho Workers Builds)
 
 File `.github/workflows/deploy.yml` đã sẵn. Để bật:
 1. Tạo API token tại Cloudflare → My Profile → API Tokens → *Edit Cloudflare Workers* (thêm quyền D1 Edit).
