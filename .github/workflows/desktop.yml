@@ -1,9 +1,13 @@
-# Đóng gói ứng dụng desktop Windows (Electron). Chạy tay: Actions > Build desktop > Run workflow.
+# Đóng gói ứng dụng desktop Windows (Electron).
+# - Đẩy tag dạng v1.0.0 (git tag v1.0.0 && git push origin v1.0.0): tự tạo GitHub Release kèm file .exe
+# - Chạy tay: Actions > Build desktop > Run workflow (file nằm ở mục Artifacts)
 name: Build desktop
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -16,10 +20,34 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - name: Đặt số phiên bản theo tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
       - run: npx electron-builder --win nsis portable --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Đổi tên file cho dễ tải
+        shell: bash
+        run: |
+          cd dist
+          for f in *Setup*.exe; do mv "$f" "QuanLyKhoHang-Setup-${f##* }"; done
+          for f in Quan*.exe; do mv "$f" "QuanLyKhoHang-Portable-${f##* }"; done
+          ls
       - uses: actions/upload-artifact@v4
         with:
           name: quan-ly-kho-hang-windows
           path: desktop/dist/*.exe
+      - name: Tạo GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Quản lý kho hàng ${{ github.ref_name }}
+          files: desktop/dist/*.exe
+          body: |
+            Ứng dụng desktop Windows cho hệ thống quản lý kho hàng.
+            - **QuanLyKhoHang-Setup-*.exe**: bộ cài đặt (tạo lối tắt trên Desktop / Start menu)
+            - **QuanLyKhoHang-Portable-*.exe**: chạy ngay, không cần cài
+
+            Lần đầu mở, nhập địa chỉ web app (https://quanlyhanghoa.<tên-tài-khoản>.workers.dev).
+            File chưa ký số nên Windows SmartScreen có thể cảnh báo: chọn "More info" → "Run anyway".
